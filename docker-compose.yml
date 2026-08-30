@@ -7,18 +7,36 @@ services:
         PUID: ${PUID:-1000}
         PGID: ${PGID:-1000}
     restart: unless-stopped
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
-      - BOT_TOKEN
-      - MONGODB_URL
-      - SENTRY_DSN
-      - METRICS_PORT=${METRICS_PORT:-9284}
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      HIREZ_DEV_ID: ${HIREZ_DEV_ID:-}
+      MONGODB_URL: ${MONGODB_URL:-mongodb://root:example@mongo:27017/?authSource=admin}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      HIREZ_AUTH_KEY: ${HIREZ_AUTH_KEY:-}
+      CHALLONGE_KEY: ${CHALLONGE_KEY:-}
+      TRELLO_KEY: ${TRELLO_KEY:-}
+      TRELLO_TOKEN: ${TRELLO_TOKEN:-}
+      PREFIX: ${PREFIX:-!!}
+      SET_GAME: ${SET_GAME:-!!help}
+      BOTS_API: ${BOTS_API:-}
+      DBL_API: ${DBL_API:-}
+      DBGG_API: ${DBGG_API:-}
+      BOTS_ON_DISCORD_API: ${BOTS_ON_DISCORD_API:-}
+      DISCORD_SERVICES_API: ${DISCORD_SERVICES_API:-}
+      DISCORD_LABS_API: ${DISCORD_LABS_API:-}
+      STATCORD_API: ${STATCORD_API:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      BOT_DEBUG: ${BOT_DEBUG:-false}
+      IS_DEV: ${IS_DEV:-0}
+      METRICS_PORT: ${METRICS_PORT:-9284}
     ports:
       - "${METRICS_PORT:-9284}:${METRICS_PORT:-9284}"
     depends_on:
       - mongo
     volumes:
-      - ./config:/app/Config:rw
       - ./data:/app/Storage:rw
 
   mongo:

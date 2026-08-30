@@ -22,7 +22,7 @@ namespace ThothBotCore
             using (SentrySdk.Init(
                 !string.IsNullOrWhiteSpace(config.Sentry) && config.Sentry.StartsWith("http")
                     ? config.Sentry
-                    : null))
+                    : string.Empty))
             {
                 MainAsync().Wait();
             }

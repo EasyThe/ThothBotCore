@@ -17,6 +17,22 @@
 
 Cooler bot for SMITE stats for Discord
 
+## Docker
+
+Copy `.env.example` to `.env`, fill in at least `BOT_TOKEN`, and start the services:
+
+```sh
+docker compose up -d --build
+```
+
+Docker configuration is supplied through environment variables. `Config/Config.json`
+remains an optional fallback when running the project directly for local development;
+environment variables take precedence over values in that file.
+
+The bundled MongoDB service is used by default. Set `MONGODB_URL` when using an
+external MongoDB deployment. Metrics are exposed at `http://localhost:9284/metrics`
+unless `METRICS_PORT` is changed.
+
 __Project is abandoned as Hi-Rez Studios has abandoned the game due to it's "successor" SMITE 2.__
 
 This page does not contain instructions on how to set-up and host Thoth on your own. Instead you can use the one I am hosting [here](https://top.gg/bot/454145330347376651).

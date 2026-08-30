@@ -15,6 +15,7 @@
 # ThothBotCore 
 Config.json
 Config/
+.env
 *.db
 src/Storage/Gods
 

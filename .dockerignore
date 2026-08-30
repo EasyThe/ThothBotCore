@@ -1,6 +1,7 @@
 # Ignore build artifacts and local files
-bin/
-obj/
+**/bin/
+**/obj/
+.docker-diagnostic-publish/
 .vs/
 *.user
 *.suo

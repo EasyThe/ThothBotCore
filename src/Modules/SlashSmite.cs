@@ -556,7 +556,7 @@ namespace ThothBotCore.Modules
             }
         }
 
-        [SlashCommand("updatenotes", "Sends the last two update notes posted on the SMITEgame.com website")]
+        [SlashCommand("updatenotes", "Sends the last two update notes posted on the SMITE2.com website [SMITE 2]")]
         public async Task SlashUpdateNotesCommand()
         {
             try
@@ -565,7 +565,7 @@ namespace ThothBotCore.Modules
                 List<Embed> embs = new();
                 var posts = await APIInteractions.FetchPostsAsync();
                 var settings = MongoConnection.GetBotSettings();
-                if (posts != null && posts.Count != 0)
+                if (false) // deprecating old smitegame logic
                 {
                     var foundPost = posts?.FindAll(x => x.real_categories.ToLowerInvariant().Contains("notes"));
                     foundPost = foundPost?.OrderBy(x => x.timestamp).TakeLast(2).ToList();

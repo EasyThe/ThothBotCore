@@ -5,7 +5,7 @@ COPY . .
 RUN dotnet restore "src/ThothBotCore.csproj"
 RUN dotnet publish "src/ThothBotCore.csproj" -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/runtime:9.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
 ARG PUID=1000
 ARG PGID=1000
 
@@ -33,7 +33,7 @@ COPY --from=build /app/publish .
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
     && chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && mkdir -p /app/Config /app/Storage
+    && mkdir -p /app/Storage
 
 ENV METRICS_PORT=9284
 EXPOSE 9284
