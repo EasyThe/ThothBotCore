@@ -19,6 +19,7 @@ namespace ThothBotCore.Connections
         readonly string timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
         private SessionResult sessionResult = new();
         private readonly string PCAPIurl = "https://api.smitegame.com/smiteapi.svc/";
+        private const string SessionFilePath = "Storage/hirezapi.json";
 
         private static async Task<string> GetMD5Hash(string input)
         {
@@ -64,16 +65,17 @@ namespace ThothBotCore.Connections
             sessionResult.sessionTime = timestamp;
 
             string json = JsonConvert.SerializeObject(sessionResult, Formatting.Indented);
-            await File.WriteAllTextAsync("Config/hirezapi.json", json);
+            Directory.CreateDirectory(Path.GetDirectoryName(SessionFilePath));
+            await File.WriteAllTextAsync(SessionFilePath, json);
         }
 
         private async Task CheckSession()
         {
-            if (!File.Exists("Config/hirezapi.json"))
+            if (!File.Exists(SessionFilePath))
             {
                 await CreateSession();
             }
-            string json = await File.ReadAllTextAsync("Config/hirezapi.json");
+            string json = await File.ReadAllTextAsync(SessionFilePath);
             sessionResult = JsonConvert.DeserializeObject<SessionResult>(json);
 
             DateTime parsedSessionTime = DateTime.Parse(sessionResult.sessionTime, CultureInfo.InvariantCulture);

@@ -22,6 +22,7 @@ namespace ThothBotCore.Connections
 
         private SessionResult sessionResult = new();
         private readonly string BaseURL = "https://api.smitegame.com/smiteapi.svc";
+        private const string SessionFilePath = "Storage/hirezapi.json";
         private MD5 Md5 = MD5.Create();
 
         public HiRezAPIv2()
@@ -37,9 +38,25 @@ namespace ThothBotCore.Connections
                 Timeout = TimeSpan.FromSeconds(10)
             };
 
-            string json = File.ReadAllText("Config/hirezapi.json");
-            sessionResult = JsonConvert.DeserializeObject<SessionResult>(json);
-            var nz = TestSession(sessionResult).Result;
+            Directory.CreateDirectory(Path.GetDirectoryName(SessionFilePath));
+
+            if (File.Exists(SessionFilePath))
+            {
+                string json = File.ReadAllText(SessionFilePath);
+                sessionResult = JsonConvert.DeserializeObject<SessionResult>(json) ?? new SessionResult();
+            }
+
+            string nz;
+            if (string.IsNullOrWhiteSpace(sessionResult.sessionID))
+            {
+                CreateSessionAsync().GetAwaiter().GetResult();
+                nz = null;
+            }
+            else
+            {
+                nz = TestSession(sessionResult).GetAwaiter().GetResult();
+            }
+
             if (nz != null && nz.Contains("This was a successful"))
             {
                 Connection.Logger.Log("HiRezAPI", "Connected to the Hi-Rez API");
@@ -77,7 +94,7 @@ namespace ThothBotCore.Connections
             sessionResult.sessionTime = timestamp;
 
             string json = JsonConvert.SerializeObject(sessionResult, Formatting.Indented);
-            File.WriteAllText("Config/hirezapi.json", json);
+            File.WriteAllText(SessionFilePath, json);
         }
         private async Task<string> TestSession(SessionResult session)
         {
