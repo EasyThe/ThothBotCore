@@ -14,6 +14,7 @@ namespace ThothBotCore.Utilities
 {
     public static class StatusTimer
     {
+        private const string StatusDirectory = "Storage/Status";
         private static Timer ServerStatusTimer;
         public static Task StartServerStatusTimer()
         {
@@ -38,10 +39,7 @@ namespace ThothBotCore.Utilities
             {
                 if (Discord.Connection.Client.LoginState.ToString() == "LoggedIn")
                 {
-                    if (!Directory.Exists("Status"))
-                    {
-                        Directory.CreateDirectory("Status");
-                    }
+                    Directory.CreateDirectory(StatusDirectory);
 
                     await APIInteractions.GetStatusSummary();
                     var ServerStatus = JsonConvert.DeserializeObject<Models.ServerStatus>(await APIInteractions.GetStatusSummary());
@@ -61,7 +59,8 @@ namespace ThothBotCore.Utilities
                                         incidentEmbed.WithColor(new Color(239, 167, 32));
 
                                         string json = JsonConvert.SerializeObject(ServerStatus, Formatting.Indented);
-                                        await File.WriteAllTextAsync($"Status/{ServerStatus.incidents[i].id}.json", json);
+                                        await File.WriteAllTextAsync(
+                                            Path.Combine(StatusDirectory, $"{ServerStatus.incidents[i].id}.json"), json);
 
                                         var incidentValue = new StringBuilder();
                                         for (int c = 0; c < ServerStatus.incidents[i].incident_updates.Count; c++)
@@ -129,7 +128,8 @@ namespace ThothBotCore.Utilities
                                         Database.GetServerStatusUpdates(ServerStatus.scheduled_maintenances[i].incident_updates[0].id)[0] == "0")
                                     {
                                         string json = JsonConvert.SerializeObject(ServerStatus, Formatting.Indented);
-                                        await File.WriteAllTextAsync($"Status/{ServerStatus.scheduled_maintenances[i].id}.json", json);
+                                        await File.WriteAllTextAsync(
+                                            Path.Combine(StatusDirectory, $"{ServerStatus.scheduled_maintenances[i].id}.json"), json);
                                         string platIcon = await Utils.MaintenancePlatformsAsync(ServerStatus.scheduled_maintenances[i].components);
                                         string maintValue = "";
 
