@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -19,10 +20,66 @@ namespace ThothBotCore.Connections
         // SMITE 2
         public static async Task<List<Smite2NewsModel>> FetchSmite2NewsAsync()
         {
+            try
+            {
+                return await FetchSmite2CmsNewsAsync();
+            }
+            catch (Exception cmsException)
+            {
+                try
+                {
+                    return await FetchSmite2JsonNewsAsync();
+                }
+                catch (Exception jsonException)
+                {
+                    throw new AggregateException("Both SMITE 2 news sources failed.", cmsException, jsonException);
+                }
+            }
+        }
+
+        private static async Task<List<Smite2NewsModel>> FetchSmite2CmsNewsAsync()
+        {
             using var request = new HttpRequestMessage(HttpMethod.Get, "https://webcms.hirezstudios.com/smite2/api/posts/?lng=en-US&populate=*");
-            var response = await httpClient.SendAsync(request);
+            using var response = await httpClient.SendAsync(request);
+            response.EnsureSuccessStatusCode();
             string json = await response.Content.ReadAsStringAsync();
-            return JsonConvert.DeserializeObject<List<Smite2NewsModel>>(json);
+
+            var root = JToken.Parse(json);
+            var data = root is JArray ? root : root["data"];
+            if (data is not JArray posts || posts.Count == 0)
+                throw new JsonSerializationException("SMITE 2 CMS news response did not contain a list of posts.");
+
+            var result = new List<Smite2NewsModel>(posts.Count);
+            foreach (var entry in posts)
+            {
+                if (entry is not JObject post)
+                    throw new JsonSerializationException("SMITE 2 CMS news response contained an invalid post.");
+
+                var fields = post["attributes"] is JObject attributes ? attributes : post;
+                var news = fields.ToObject<Smite2NewsModel>()
+                    ?? throw new JsonSerializationException("SMITE 2 CMS news response contained a null post.");
+                if (string.IsNullOrWhiteSpace(news.title) || string.IsNullOrWhiteSpace(news.slug) || news.publishedAt == default)
+                    throw new JsonSerializationException("SMITE 2 CMS news response contained a post without required fields.");
+
+                news.id = post.Value<int?>("id") ?? news.id;
+                var imageUrl = fields.SelectToken("header_image.data.attributes.url")?.Value<string>();
+                if (imageUrl != null)
+                    news.header_image = new Smite2NewsModel.HeaderImage { url = imageUrl };
+
+                result.Add(news);
+            }
+
+            return result;
+        }
+
+        private static async Task<List<Smite2NewsModel>> FetchSmite2JsonNewsAsync()
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "https://www.smite2.com/cms/news/en.json");
+            using var response = await httpClient.SendAsync(request);
+            response.EnsureSuccessStatusCode();
+            string json = await response.Content.ReadAsStringAsync();
+            return JsonConvert.DeserializeObject<List<Smite2NewsModel>>(json)
+                ?? throw new JsonSerializationException("SMITE 2 news feed returned null instead of a list of posts.");
         }
         public static async Task<Smite2GodsModel> FetchSmite2GodsAsync(string slug = null)
         {

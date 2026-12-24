@@ -120,28 +120,28 @@ namespace ThothBotCore.Tasks
                 return;
             }
 
-            var sorted = posts.OrderBy(x => x.attributes.publishedAt).ToList();
+            var sorted = posts.OrderBy(x => x.publishedAt).ToList();
 
             foreach (var post in sorted)
             {
-                if (string.IsNullOrEmpty(post.attributes?.title) ||
-                    !post.attributes.title.ToLowerInvariant().Contains("update"))
+                if (string.IsNullOrEmpty(post.title) ||
+                    !post.title.ToLowerInvariant().Contains("update"))
                 {
                     continue;
                 }
 
-                bool exists = await MongoConnection.FeedContentExistsAsync(FeedType.SMITE2UpdateNotes, post.attributes.slug);
+                bool exists = await MongoConnection.FeedContentExistsAsync(FeedType.SMITE2UpdateNotes, post.slug);
                 if (!exists)
                 {
-                    await Console.Out.WriteLineAsync($"[{exists}] {post.attributes.slug}");
+                    await Console.Out.WriteLineAsync($"[{exists}] {post.slug}");
                     var emb = new EmbedBuilder();
-                    emb.WithTitle(post.attributes.title);
-                    emb.WithImageUrl(post.attributes?.header_image?.data?.attributes?.url);
-                    emb.WithDescription(Text.RemoveHtmlEntities(post.attributes.content));
-                    emb.WithUrl($"https://smite2.com/news/{post.attributes.slug}");
+                    emb.WithTitle(post.title);
+                    emb.WithImageUrl(post.header_image?.url);
+                    emb.WithDescription(Text.RemoveHtmlEntities(post.content));
+                    emb.WithUrl($"https://smite2.com/news/{post.slug}");
                     emb.WithColor(Constants.SMITE2GoldColor);
                     //emb.WithThumbnailUrl("https://i.imgur.com/TR9dSLn.png");
-                    emb.WithTimestamp(post.attributes.publishedAt);
+                    emb.WithTimestamp(post.publishedAt);
                     emb.WithAuthor(x =>
                     {
                         x.Url = "https://www.smite2.com/";
@@ -149,8 +149,8 @@ namespace ThothBotCore.Tasks
                         x.IconUrl = "https://i.imgur.com/VjciMdI.png";
                     });
 
-                    await Feeder.SendFeedWebhooks(emb.Build(), FeedType.SMITE2UpdateNotes, Text.SplitCamelCase(FeedType.SMITE2UpdateNotes.ToString()), post.attributes.slug);
-                    await MongoConnection.SaveFeedContentAsync(FeedType.SMITE2UpdateNotes, post.attributes.slug);
+                    await Feeder.SendFeedWebhooks(emb.Build(), FeedType.SMITE2UpdateNotes, Text.SplitCamelCase(FeedType.SMITE2UpdateNotes.ToString()), post.slug);
+                    await MongoConnection.SaveFeedContentAsync(FeedType.SMITE2UpdateNotes, post.slug);
                 }
             }
         }

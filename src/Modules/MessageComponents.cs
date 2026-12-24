@@ -1737,15 +1737,16 @@ namespace ThothBotCore.Modules
                         await Reporter.SendMsgToBotLogsChannel("**FeedsSendNow**\nPosts is null or count = 0");
                         await RespondAsync("Apologies, but something went wrong. Please try again later" +
                             $"or reach out to Thoth's developer [here]({Constants.SupportServerInvite})", ephemeral: true);
+                        return;
                     }
-                    posts = [.. posts.OrderByDescending(x => x.attributes.publishedAt)];
+                    posts = [.. posts.OrderByDescending(x => x.publishedAt)];
 
-                    emb.WithTitle(posts[0].attributes.title);
-                    emb.WithImageUrl(posts[0].attributes?.header_image?.data?.attributes?.url);
-                    emb.WithDescription(Text.RemoveHtmlEntities(posts[0].attributes.content));
-                    emb.WithUrl($"https://smite2.com/news/{posts[0].attributes.slug}");
+                    emb.WithTitle(posts[0].title);
+                    emb.WithImageUrl(posts[0].header_image?.url);
+                    emb.WithDescription(Text.RemoveHtmlEntities(posts[0].content));
+                    emb.WithUrl($"https://smite2.com/news/{posts[0].slug}");
                     emb.WithColor(Constants.SMITE2GoldColor);
-                    emb.WithTimestamp(posts[0].attributes.publishedAt);
+                    emb.WithTimestamp(posts[0].publishedAt);
                     emb.WithAuthor(x =>
                     {
                         x.Url = "https://www.smite2.com/";
@@ -1761,15 +1762,20 @@ namespace ThothBotCore.Modules
                         await Reporter.SendMsgToBotLogsChannel("**Tasker**\nPosts is null or count = 0");
                         return;
                     }
-                    posts = [.. posts.OrderByDescending(x => x.attributes.publishedAt)];
-                    var first = posts.FirstOrDefault(x => x.attributes.title.ToLowerInvariant().Contains("update notes"));
-                    emb.WithTitle(first.attributes.title);
-                    emb.WithImageUrl(first.attributes?.header_image?.data?.attributes?.url);
-                    emb.WithDescription(Text.RemoveHtmlEntities(first.attributes.content));
-                    emb.WithUrl($"https://smite2.com/news/{first.attributes.slug}");
+                    posts = [.. posts.OrderByDescending(x => x.publishedAt)];
+                    var first = posts.FirstOrDefault(x => x.title?.Contains("update", StringComparison.OrdinalIgnoreCase) == true);
+                    if (first == null)
+                    {
+                        await RespondAsync("No SMITE 2 update posts are available right now.", ephemeral: true);
+                        return;
+                    }
+                    emb.WithTitle(first.title);
+                    emb.WithImageUrl(first.header_image?.url);
+                    emb.WithDescription(Text.RemoveHtmlEntities(first.content));
+                    emb.WithUrl($"https://smite2.com/news/{first.slug}");
                     emb.WithColor(Constants.SMITE2GoldColor);
                     //emb.WithThumbnailUrl("https://i.imgur.com/TR9dSLn.png");
-                    emb.WithTimestamp(first.attributes.publishedAt);
+                    emb.WithTimestamp(first.publishedAt);
                     emb.WithAuthor(x =>
                     {
                         x.Url = "https://www.smite2.com/";

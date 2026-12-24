@@ -64,20 +64,20 @@ namespace ThothBotCore.Tasks
                             continue;
                         }
 
-                        foreach (var post in posts.OrderBy(x => x.attributes.publishedAt))
+                        foreach (var post in posts.OrderBy(x => x.publishedAt))
                         {
-                            bool exists = await MongoConnection.FeedContentExistsAsync(FeedType.SMITE2News, post.attributes.slug);
+                            bool exists = await MongoConnection.FeedContentExistsAsync(FeedType.SMITE2News, post.slug);
                             if (!exists)
                             {
-                                await Console.Out.WriteLineAsync($"[{exists}] {post.attributes.slug}");
+                                await Console.Out.WriteLineAsync($"[{exists}] {post.slug}");
                                 var emb = new EmbedBuilder();
-                                emb.WithTitle(post.attributes.title);
-                                emb.WithImageUrl(post.attributes?.header_image?.data?.attributes?.url);
-                                emb.WithDescription(Text.RemoveHtmlEntities(post.attributes.content));
-                                emb.WithUrl($"https://smite2.com/news/{post.attributes.slug}");
+                                emb.WithTitle(post.title);
+                                emb.WithImageUrl(post.header_image?.url);
+                                emb.WithDescription(Text.RemoveHtmlEntities(post.content));
+                                emb.WithUrl($"https://smite2.com/news/{post.slug}");
                                 emb.WithColor(Constants.SMITE2GoldColor);
                                 //emb.WithThumbnailUrl("https://i.imgur.com/TR9dSLn.png");
-                                emb.WithTimestamp(post.attributes.publishedAt);
+                                emb.WithTimestamp(post.publishedAt);
                                 emb.WithAuthor(x =>
                                 {
                                     x.Url = "https://www.smite2.com/";
@@ -85,9 +85,9 @@ namespace ThothBotCore.Tasks
                                     x.IconUrl = "https://i.imgur.com/VjciMdI.png";
                                 });
 
-                                await Feeder.SendFeedWebhooks(emb.Build(), FeedType.SMITE2News, Text.SplitCamelCase(FeedType.SMITE2News.ToString()), post.attributes.slug);
+                                await Feeder.SendFeedWebhooks(emb.Build(), FeedType.SMITE2News, Text.SplitCamelCase(FeedType.SMITE2News.ToString()), post.slug);
                                 // Save so we dont post it again
-                                await MongoConnection.SaveFeedContentAsync(FeedType.SMITE2News, post.attributes.slug);
+                                await MongoConnection.SaveFeedContentAsync(FeedType.SMITE2News, post.slug);
                             }
                         }
                     }
