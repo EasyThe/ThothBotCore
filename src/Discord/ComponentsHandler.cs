@@ -203,7 +203,8 @@ namespace ThothBotCore.Discord
                        .WithButton("Set Activity", "set-activity", ButtonStyle.Secondary, new Emoji("💭"))
                        .WithButton("Register Globally", "register-globally", ButtonStyle.Danger, new Emoji("🏳️‍🌈"))
                        .WithButton("Test Button", "btn-testing-random-stuff", ButtonStyle.Secondary, new Emoji("🐊"))
-                       .WithButton("Call Hi-Rez", "btn-nz", ButtonStyle.Secondary, new Emoji("🤙"));
+                       .WithButton("Call Hi-Rez", "btn-nz", ButtonStyle.Secondary, new Emoji("🤙"))
+                       .WithButton("SMITE 2 Post", "smite2-post-open", ButtonStyle.Secondary, new Emoji("📤"));
             }
 
             return await Task.FromResult(builder.Build());

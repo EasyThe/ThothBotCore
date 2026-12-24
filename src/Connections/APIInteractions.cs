@@ -79,7 +79,7 @@ namespace ThothBotCore.Connections
             return result;
         }
 
-        private static async Task<List<Smite2NewsModel>> FetchSmite2JsonNewsAsync()
+        public static async Task<List<Smite2NewsModel>> FetchSmite2JsonNewsAsync()
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, "https://www.smite2.com/cms/news/en.json");
             using var response = await httpClient.SendAsync(request);
