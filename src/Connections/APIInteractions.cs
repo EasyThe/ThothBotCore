@@ -20,15 +20,21 @@ namespace ThothBotCore.Connections
         // SMITE 2
         public static async Task<List<Smite2NewsModel>> FetchSmite2NewsAsync()
         {
+            var result = await FetchSmite2NewsWithSourceAsync();
+            return result.Posts;
+        }
+
+        public static async Task<(List<Smite2NewsModel> Posts, bool UsedFallback)> FetchSmite2NewsWithSourceAsync()
+        {
             try
             {
-                return await FetchSmite2CmsNewsAsync();
+                return (await FetchSmite2CmsNewsAsync(), false);
             }
             catch (Exception cmsException)
             {
                 try
                 {
-                    return await FetchSmite2JsonNewsAsync();
+                    return (await FetchSmite2JsonNewsAsync(), true);
                 }
                 catch (Exception jsonException)
                 {
@@ -58,7 +64,8 @@ namespace ThothBotCore.Connections
                 var fields = post["attributes"] is JObject attributes ? attributes : post;
                 var news = fields.ToObject<Smite2NewsModel>()
                     ?? throw new JsonSerializationException("SMITE 2 CMS news response contained a null post.");
-                if (string.IsNullOrWhiteSpace(news.title) || string.IsNullOrWhiteSpace(news.slug) || news.publishedAt == default)
+                if (string.IsNullOrWhiteSpace(news.title) || string.IsNullOrWhiteSpace(news.slug) ||
+                    news.publishedAt == default || news.content == null)
                     throw new JsonSerializationException("SMITE 2 CMS news response contained a post without required fields.");
 
                 news.id = post.Value<int?>("id") ?? news.id;
@@ -78,8 +85,18 @@ namespace ThothBotCore.Connections
             using var response = await httpClient.SendAsync(request);
             response.EnsureSuccessStatusCode();
             string json = await response.Content.ReadAsStringAsync();
-            return JsonConvert.DeserializeObject<List<Smite2NewsModel>>(json)
-                ?? throw new JsonSerializationException("SMITE 2 news feed returned null instead of a list of posts.");
+            var posts = JsonConvert.DeserializeObject<List<Smite2NewsModel>>(json);
+            if (posts == null || posts.Count == 0)
+                throw new JsonSerializationException("SMITE 2 JSON news feed did not contain a list of posts.");
+
+            foreach (var post in posts)
+            {
+                if (post == null || string.IsNullOrWhiteSpace(post.title) || string.IsNullOrWhiteSpace(post.slug) ||
+                    post.publishedAt == default || post.content == null)
+                    throw new JsonSerializationException("SMITE 2 JSON news feed contained a post without required fields.");
+            }
+
+            return posts;
         }
         public static async Task<Smite2GodsModel> FetchSmite2GodsAsync(string slug = null)
         {

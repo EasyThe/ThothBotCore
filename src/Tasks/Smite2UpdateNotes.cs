@@ -113,10 +113,16 @@ namespace ThothBotCore.Tasks
 
         private static async Task BlogUpdateNotes()
         {
-            var posts = await APIInteractions.FetchSmite2NewsAsync();
+            var (posts, usedFallback) = await APIInteractions.FetchSmite2NewsWithSourceAsync();
             if (posts == null || posts.Count == 0)
             {
                 await Reporter.SendMsgToBotLogsChannel("**Tasker**\nPosts is null or count = 0");
+                return;
+            }
+
+            if (usedFallback && !await Smite2NewsFallbackGuard.IsReadyToPublishAsync(FeedType.SMITE2UpdateNotes, posts))
+            {
+                Text.WriteLine("SMITE 2 update notes JSON baseline recorded; waiting for new posts.");
                 return;
             }
 

@@ -57,10 +57,16 @@ namespace ThothBotCore.Tasks
                             continue;
                         }
 
-                        var posts = await APIInteractions.FetchSmite2NewsAsync();
+                        var (posts, usedFallback) = await APIInteractions.FetchSmite2NewsWithSourceAsync();
                         if (posts == null || posts.Count == 0)
                         {
                             await Reporter.SendMsgToBotLogsChannel("**Tasker**: No posts.");
+                            continue;
+                        }
+
+                        if (usedFallback && !await Smite2NewsFallbackGuard.IsReadyToPublishAsync(FeedType.SMITE2News, posts))
+                        {
+                            Text.WriteLine("SMITE 2 news JSON baseline recorded; waiting for new posts.");
                             continue;
                         }
 
